@@ -179,6 +179,13 @@ def rel(root: Path, path: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
+def sanitize_error_for_output(message: str) -> str:
+    """Redact secret-related validation details from console output."""
+    if ": possible " in message:
+        return "sensitive validation finding (details redacted)"
+    return message
+
+
 def read_json(report: Report, root: Path, relative: str):
     path = root / relative
     if not path.is_file():
@@ -874,7 +881,7 @@ def main(argv: list[str] | None = None) -> int:
     if report.errors:
         print("Validation failed:")
         for error in report.errors:
-            print(f"- {error}")
+            print(f"- {sanitize_error_for_output(error)}")
         return 1
     print(
         f"Validation passed: {c.COORDINATOR_NAME} is the only visible agent; "
